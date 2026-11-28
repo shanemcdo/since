@@ -22,12 +22,15 @@
 			<input type="text"  id="timer-name" placeholder="Timer Name" />
 			<button id="new-timer-button">New Timer</button>
 		</div>
-		<div class="center-child">
-			<button id="export-button">Export Bookmarks</button>
-			<span class="filler"></span>
-			<input required type="file" id="import-file" accept=".json">
-			<button id="import-button">Import Bookmarks</button>
-		</div>
+		<details>
+			<summary>Export/Import</summary>
+			<div class="center-child">
+				<button id="export-button">Export Bookmarks</button>
+				<span class="filler"></span>
+				<input required type="file" id="import-file" accept=".json">
+				<button id="import-button">Import Bookmarks</button>
+			</div>
+		</details>
 		<a id="download-anchor"></a>
 
 	</body>
