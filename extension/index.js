@@ -144,8 +144,7 @@ function fillBookmarks(sort_func) {
 	chrome.bookmarks.search({ query: BASE_URL }, results => {
 		results
 			.toSorted(sort_func)
-			.map(result => [result.id, new URL(result.url)])
-			.forEach(arr => addTimerToList(...arr));
+			.forEach(({ id, url }) => addTimerToList(id, new URL(url)));
 	});
 }
 
