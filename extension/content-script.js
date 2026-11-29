@@ -43,10 +43,6 @@ async function updateBookmark(url) {
 	}
 }
 
-function resetCount(url, date = null){
-	if(date === null) date = Date.now();
-}
-
 hasBookmark().then(setUpButton);
 resetButton.onclick = async () => {
 	let url = new URL(window.location);
