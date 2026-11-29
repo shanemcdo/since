@@ -85,8 +85,7 @@ function addItemToList(url, list, itemName = null) {
 		);
 	}
 	const liTag = newEl('li', list);
-	const aTag = newEl('a', liTag);
-	aTag.innerText = name;
+	const aTag = newEl('a', liTag, name);
 	aTag.href = url.toString();
 }
 
@@ -113,8 +112,7 @@ function removeItemFromList(url, list, rootList) {
 	detailsTag.style.left = '10px';
 	detailsTag.style['text-align'] = 'left';
 	detailsTag.open = true;
-	const summaryTag = newEl('summary', detailsTag);
-	summaryTag.innerText = 'Bookmarks';
+	newEl('summary', detailsTag, 'Bookmarks');
 	const listTag = newEl('ul', detailsTag);
 	setInterval(async () => {
 		const urls = [...listTag.querySelectorAll('a').entries().map(([_, x]) => x.href)];

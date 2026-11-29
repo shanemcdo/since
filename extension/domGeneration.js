@@ -1,7 +1,10 @@
-function newEl(tag, parent = null) {
+function newEl(tag, parent = null, innerText = null) {
 	const el = document.createElement(tag);
 	if(parent) {
 		parent.appendChild(el);
+	}
+	if(innerText !== null) {
+		el.innerText = innerText;
 	}
 	return el;
 }

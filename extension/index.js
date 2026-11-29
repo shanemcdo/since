@@ -50,8 +50,7 @@ function addTimerToList(id, url, oldLi = null, oldPreviousTimes = null, bookmark
 	}
 	const previousTimes = oldPreviousTimes ?? [];
 	const li = oldLi ?? newEl('li', list);
-	const title = newEl('a', li);
-	title.innerText = name;
+	const title = newEl('a', li, name);
 	title.target = '_blank';
 	const date = newEl('span', li);
 	const interval = setInterval(() => {
@@ -60,8 +59,7 @@ function addTimerToList(id, url, oldLi = null, oldPreviousTimes = null, bookmark
 		title.href = url.toString();
 	}, 50);
 	let isLocked = url.searchParams.get('locked', 'Boolean') === 'true';
-	const lockButton = newEl('button', li);
-	lockButton.innerText = isLocked ? '🔒' : '🔓';
+	const lockButton = newEl('button', li, isLocked ? '🔒' : '🔓');
 	lockButton.onclick = () => {
 		isLocked = !isLocked;
 		lockButton.innerText = isLocked ? '🔒' : '🔓';
@@ -77,8 +75,7 @@ function addTimerToList(id, url, oldLi = null, oldPreviousTimes = null, bookmark
 		url.searchParams.set('locked', isLocked );
 		chrome.bookmarks.update(id, { url: url.toString() });
 	};
-	var resetButton = newEl('button', li);
-	resetButton.innerText = 'Reset';
+	var resetButton = newEl('button', li, 'Reset');
 	resetButton.disabled = isLocked;
 	resetButton.onclick = () => {
 		previousTimes.push(url.searchParams.get('date'))
@@ -86,8 +83,7 @@ function addTimerToList(id, url, oldLi = null, oldPreviousTimes = null, bookmark
 		url.searchParams.set('date', Date.now());
 		chrome.bookmarks.update(id, { url: url.toString() });
 	};
-	var removeButton = newEl('button', li);
-	removeButton.innerText = 'Remove';
+	var removeButton = newEl('button', li, 'Remove');
 	removeButton.disabled = isLocked;
 	removeButton.onclick = () => {
 		clearInterval(interval);
@@ -96,8 +92,7 @@ function addTimerToList(id, url, oldLi = null, oldPreviousTimes = null, bookmark
 		for(let i = 0; i < 4; i++) {
 			newEl('div', li);
 		}
-		const undoButton = newEl('button', li);
-		undoButton.innerText = 'Undo';
+		const undoButton = newEl('button', li, 'Undo');
 		undoButton.onclick = async () => {
 			li.innerHTML = '';
 			const bookmark = await createBookmark(url);
@@ -106,9 +101,8 @@ function addTimerToList(id, url, oldLi = null, oldPreviousTimes = null, bookmark
 
 	};
 	// needs to be var for hoisting into resetButton onclick
-	var undoButton = newEl('button', li);
+	var undoButton = newEl('button', li, 'Undo');
 	undoButton.disabled = previousTimes.length <= 0;
-	undoButton.innerText = 'Undo';
 	undoButton.onclick = () => {
 		url.searchParams.set('date', previousTimes.pop())
 		chrome.bookmarks.update(id, { url: url.toString() });
