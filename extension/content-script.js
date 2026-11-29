@@ -70,33 +70,9 @@ unitSelect.onchange = async () => {
 	await updateBookmark(url);
 };
 
-function newEl(tag, parent = null) {
-	const el = document.createElement(tag);
-	if(parent) {
-		parent.appendChild(el);
-	}
-	return el;
-}
-
 async function getBookmarks() {
 	return await chrome.runtime.sendMessage({ type: 'getAll' });
 };
-
-function getList(folderName, bookmarkList) {
-	for(const child of bookmarkList.childNodes) {
-		if(child.nodeName !== 'DETAILS') continue;
-		// child is details with first child being summary tag
-		// second child of child is the ul tag
-		if(child.childNodes[0].innerHTML === folderName) {
-			return child.childNodes[1];
-		}
-	}
-	const details = newEl('details', bookmarkList);
-	const summary = newEl('summary', details);
-	summary.innerText = folderName;
-	const ul = newEl('ul', details);
-	return ul;
-}
 
 function addItemToList(url, list, itemName = null) {
 	const name = itemName ?? url.searchParams.get('name');
