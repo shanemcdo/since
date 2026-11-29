@@ -32,6 +32,7 @@ function convertISODate(date) {
 	).toISOString()
 	// cut off miliseconds and Z on end of string
 	// the Z indicates ISO and that is not accepted by datetime-local
+	// TODO: this is depricated; fix it
 	.substr(0, 19);
 }
 
