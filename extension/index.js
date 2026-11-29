@@ -43,10 +43,12 @@ function newEl(tag, parent = null) {
 }
 
 function getList(folderName, bookmarkList) {
-	const lists = bookmarkList.querySelectorAll('details')
-	for(const list of lists) {
-		if(list.querySelector('summary').innerText == folderName) {
-			return list.querySelector('ul');
+	for(const child of bookmarkList.childNodes) {
+		if(child.nodeName !== 'DETAILS') continue;
+		// child is details with first child being summary tag
+		// second child of child is the ul tag
+		if(child.childNodes[0].innerHTML === folderName) {
+			return child.childNodes[1];
 		}
 	}
 	const details = newEl('details', bookmarkList);
