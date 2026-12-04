@@ -5,6 +5,7 @@ const els = {
 	newTimerButton:  document.getElementById('new-timer-button'),
 	sortDateButton:  document.getElementById('sort-date-button'),
 	sortNameButton:  document.getElementById('sort-name-button'),
+	flattenFolderBox:document.getElementById('flatten-folder-box'),
 	exportButton:    document.getElementById('export-button'),
 	importButton:    document.getElementById('import-button'),
 	importFileInput: document.getElementById('import-file'),
@@ -14,6 +15,15 @@ const els = {
 const BASE_URL = 'shanemcd.net/since/';
 const BOOKMARK_FOLDER_TITLE = '"Since" Extension Bookmarks';
 let extension_folder_id = null;
+let flattenFolders = false;
+
+const sort_url_func = (a, b) => a.url < b.url ? -1 : 1;
+const sort_date_func = (a, b) => {
+	const a_date = new URL(a.url).searchParams.get('date');
+	const b_date = new URL(b.url).searchParams.get('date');
+	return a_date > b_date ? -1 : 1;
+};
+let sort_func = sort_url_func;
 
 async function get_extension_folder_id() {
 	const results = await chrome.bookmarks.search({ title: BOOKMARK_FOLDER_TITLE });
@@ -37,7 +47,7 @@ async function createBookmark(url) {
 function addTimerToList(id, url, oldLi = null, oldPreviousTimes = null, bookmarkList = null, timerName = null) {
 	let list = bookmarkList ?? els.bookmarkList
 	let name = timerName ?? url.searchParams.get('name');
-	if(name.includes('/')) {
+	if(name.includes('/') && !flattenFolders) {
 		const [folder, ...rest] = name.split('/');
 		return addTimerToList(
 			id,
@@ -112,7 +122,7 @@ function addTimerToList(id, url, oldLi = null, oldPreviousTimes = null, bookmark
 	};
 }
 
-function fillBookmarks(sort_func) {
+function fillBookmarks() {
 	chrome.bookmarks.search({ query: BASE_URL }, results => {
 		results
 			.toSorted(sort_func)
@@ -121,7 +131,7 @@ function fillBookmarks(sort_func) {
 }
 
 // TODO: doesn't work with folders
-function sortBookmarks(sort_func) {
+function sortBookmarks() {
 	const lis = [];
 	const children = [...els.bookmarkList.children];
 	for (const li of children) {
@@ -191,25 +201,26 @@ els.timerNameInput.addEventListener('keydown', event => {
 	}
 });
 
-const sort_url_func = (a, b) => a.url < b.url ? -1 : 1;
-const sort_date_func = (a, b) => {
-	const a_date = new URL(a.url).searchParams.get('date');
-	const b_date = new URL(b.url).searchParams.get('date');
-	return a_date > b_date ? -1 : 1;
-};
-
 els.sortDateButton.onclick = () => {
 	els.sortDateButton.style.display = 'none';
 	els.sortNameButton.style.display = '';
 	els.bookmarkList.innerHTML = '';
-	fillBookmarks(sort_date_func);
+	sort_func = sort_date_func;
+	fillBookmarks();
 };
 
 els.sortNameButton.onclick = () => {
 	els.sortNameButton.style.display = 'none';
 	els.sortDateButton.style.display = '';
 	els.bookmarkList.innerHTML = '';
-	fillBookmarks(sort_url_func);
+	sort_func = sort_url_func;
+	fillBookmarks();
+};
+
+els.flattenFolderBox.onclick = () => {
+	flattenFolders = !flattenFolders;
+	els.bookmarkList.innerHTML = '';
+	fillBookmarks();
 };
 
 els.exportButton.onclick = () => {
@@ -238,4 +249,4 @@ els.importButton.onclick = () => {
 	reader.readAsText(file);
 }
 
-fillBookmarks(sort_url_func);
+fillBookmarks();
